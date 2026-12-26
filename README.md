@@ -186,4 +186,4 @@ This repository is a demo. Before using it for a real hotel:
 
 Built by **Ella** as a hotel management demo project.
 
-Portfolio: https://ella23.ai.studio/
+Portfolio: https://ifraah.ai.studio
