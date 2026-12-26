@@ -39,20 +39,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($result->num_rows > 0) {
         $user = $result->fetch_assoc();
         
-        if ($user['status'] == 'Inactive') {
-            $error = "Your account has been deactivated. Contact administration.";
-        } else if (password_verify($password, $user['password'])) {
+        if ($user['status'] == 'Inactive' || !password_verify($password, $user['password'])) {
+            $error = "Invalid login name or password.";
+        } else {
             // Login successful
+            session_regenerate_id(true);
             $_SESSION['admin_id'] = $user['id'];
             $_SESSION['admin_username'] = $user['name'];
             $_SESSION['admin_role'] = $user['role'];
             header("Location: index.php");
             exit();
-        } else {
-            $error = "Incorrect password.";
         }
     } else {
-        $error = "Account not found.";
+        $error = "Invalid login name or password.";
     }
 }
 ?>
@@ -174,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-user"></i></span>
                             </div>
-                            <input type="text" name="username" class="form-control" placeholder="Enter your username" required autofocus>
+                            <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" autocomplete="username" required autofocus>
                         </div>
                     </div>
 
@@ -184,17 +183,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-lock"></i></span>
                             </div>
-                            <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
                         </div>
                     </div>
                     
-                    <!-- Remember Me & Forgot Password Section -->
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="rememberMe">
-                            <label class="custom-control-label text-muted small font-weight-bold" for="rememberMe" style="cursor: pointer;">Remember me</label>
-                        </div>
-                        <a href="forgot_password.php" class="small forgot-link">Forgot Password?</a>
+                    <div class="alert alert-info small mb-4" style="border-radius: 8px;">
+                        <strong>Demo account</strong><br>
+                        Login name: <code>afrikhotel</code><br>
+                        Password: <code>admin123</code>
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-block mt-2" onclick="useDemoAccount()">
+                            Use demo account
+                        </button>
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <a href="guest/login.php" class="small forgot-link">Open the Guest Portal</a>
                     </div>
 
                     <button type="submit" class="btn btn-login btn-block mt-2 shadow-sm">
@@ -211,5 +214,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
 </div>
 
+<script>
+function useDemoAccount() {
+    document.getElementById('username').value = 'afrikhotel';
+    document.getElementById('password').value = 'admin123';
+}
+</script>
 </body>
 </html>
